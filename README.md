@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Show Dance Hub
 
-## Getting Started
+Cartelera de clases y matrícula en línea para la academia Show Dance. Este es el **MVP del día 1**:
 
-First, run the development server:
+- **Horarios**: cartelera pública, mobile-first, con filtros por día, sede, franja horaria, estilo y profesor. Los filtros quedan en la URL para compartir por WhatsApp.
+- **Matrícula**: formulario (plan, datos, sede, autorización de datos) que guarda la matrícula como `pendiente` y muestra las instrucciones de pago configurables. La academia confirma el pago a mano mientras se integra Wompi.
+- **Administración**: por ahora la academia edita clases, planes y revisa matrículas desde el *Table Editor* de Supabase.
+
+Stack: Next.js 15 (App Router) + TypeScript + Tailwind CSS 4 + Supabase.
+
+## Correr en local
 
 ```bash
+npm install
+cp .env.example .env.local   # opcional: sin variables corre en modo demo
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000. Sin Supabase configurado se usan los datos de ejemplo de `src/data/seed.ts`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Conectar la base de datos (Supabase)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Crea un proyecto gratis en https://supabase.com (región São Paulo, la más cercana a Colombia).
+2. En **SQL Editor**, ejecuta `supabase/schema.sql` y luego `supabase/seed.sql`.
+3. En **Project Settings → API**, copia `Project URL` y la llave `anon public` a `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 
-## Learn More
+Seguridad: con RLS el público solo puede leer clases, sedes y planes activos y **crear** matrículas; no puede leerlas ni modificarlas. La llave `anon` es pública por diseño; nunca pongas la `service_role` en el frontend.
 
-To learn more about Next.js, take a look at the following resources:
+## Desplegar (Vercel)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Importa el repositorio en https://vercel.com/new.
+2. Agrega las variables de `.env.example` en *Settings → Environment Variables*.
+3. Deploy. Cada push a `main` despliega solo.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Qué sigue
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ver el plan de trabajo: login y "Mi matrícula", panel de administración propio, y pagos con Wompi + webhook cuando la academia defina su cuenta.

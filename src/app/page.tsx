@@ -1,103 +1,98 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Cartelera, type Filtros } from "@/components/Cartelera";
+import { IconoCalendario, IconoFlecha, IconoTarjeta, IconoUbicacion } from "@/components/Iconos";
+import { obtenerCartelera } from "@/lib/data";
+import { diaDeHoy } from "@/lib/hoy";
+import { FRANJAS, type Dia, type Franja } from "@/lib/types";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+type Params = Promise<Record<string, string | string[] | undefined>>;
+
+function uno(v: string | string[] | undefined): string | null {
+  if (Array.isArray(v)) return v[0] ?? null;
+  return v ?? null;
+}
+
+export default async function Inicio({ searchParams }: { searchParams: Params }) {
+  const sp = await searchParams;
+  const { clases, sedes, demo } = await obtenerCartelera();
+  const hoy = diaDeHoy();
+
+  const diaParam = uno(sp.dia);
+  const diaNum = Number(diaParam);
+  const dia: Dia | null =
+    diaParam === "todos" ? null : diaNum >= 1 && diaNum <= 7 ? (diaNum as Dia) : hoy;
+  const franja = uno(sp.franja);
+
+  const iniciales: Filtros = {
+    dia,
+    sede: sedes.some((s) => s.id === uno(sp.sede)) ? uno(sp.sede) : null,
+    franja: FRANJAS.some((f) => f.valor === franja) ? (franja as Franja) : null,
+    profesor: uno(sp.profesor),
+    estilo: uno(sp.estilo),
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <>
+      {demo && (
+        <p className="mt-4 rounded-2xl border border-cian/30 bg-cian/10 px-4 py-2 text-xs text-cian">
+          Modo demo: se muestran clases de ejemplo hasta conectar la base de datos.
+        </p>
+      )}
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
+      <section className="pt-10 pb-8 sm:pt-16">
+        <span className="vidrio inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm text-texto-2">
+          <span className="size-1.5 rounded-full bg-rosa" aria-hidden />
+          {sedes.length} sedes · {clases.length} clases a la semana
+        </span>
+        <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+          Encuentra tu clase y
+          <br />
+          <span className="texto-degradado">sal a bailar</span>
+        </h1>
+        <p className="mt-4 max-w-xl text-base text-texto-2 sm:text-lg">
+          Consulta los horarios de Show Dance por sede, día, horario y profesor, y matricúlate en línea sin hacer filas.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a href="#horarios" className="boton-degradado inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold">
+            Ver horarios <IconoFlecha className="size-5" />
           </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          <Link href="/matricula" className="vidrio inline-flex items-center rounded-full px-6 py-3 font-semibold">
+            Matricularme
+          </Link>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+
+        <div className="mt-8 grid grid-cols-3 gap-3 sm:max-w-lg">
+          <Acceso href="#horarios" Icono={IconoCalendario} titulo="Horarios" texto="Filtra por día" />
+          <Acceso href="#horarios" Icono={IconoUbicacion} titulo="Sedes" texto={`${sedes.length} sedes`} />
+          <Acceso href="/matricula" Icono={IconoTarjeta} titulo="Matrícula" texto="En línea" />
+        </div>
+      </section>
+
+      <Cartelera clases={clases} sedes={sedes} iniciales={iniciales} hoy={hoy} />
+    </>
+  );
+}
+
+function Acceso({
+  href,
+  Icono,
+  titulo,
+  texto,
+}: {
+  href: string;
+  Icono: (p: { className?: string }) => React.ReactNode;
+  titulo: string;
+  texto: string;
+}) {
+  return (
+    <Link href={href} className="vidrio flex flex-col items-center rounded-3xl px-2 py-4 text-center">
+      <span className="grid size-10 place-items-center rounded-xl bg-white/8 ring-1 ring-white/10">
+        <Icono className="size-5 text-cian" />
+      </span>
+      <span className="mt-2 text-sm font-semibold">{titulo}</span>
+      <span className="text-xs text-texto-2">{texto}</span>
+    </Link>
   );
 }
