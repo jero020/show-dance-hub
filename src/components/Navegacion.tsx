@@ -12,7 +12,7 @@ const enlaces = [
 export function NavSuperior() {
   const ruta = usePathname();
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-fondo/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] border-b border-white/10 bg-fondo/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2" aria-label="Show Dance Hub, inicio">
           <span className="boton-degradado grid size-9 place-items-center rounded-xl font-display text-lg font-extrabold">S</span>
@@ -50,7 +50,7 @@ export function NavInferior() {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-4 bottom-4 z-30 flex justify-around rounded-full border border-white/12 bg-[#171a2b]/90 p-1.5 shadow-xl shadow-black/50 backdrop-blur-xl sm:hidden"
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex justify-around rounded-full border border-white/12 bg-[#171a2b]/90 p-1.5 shadow-xl shadow-black/50 backdrop-blur-xl sm:hidden"
     >
       {enlaces.map(({ href, etiqueta, Icono }) => {
         const activo = ruta === href;

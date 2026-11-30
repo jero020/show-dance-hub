@@ -9,10 +9,17 @@ const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], weight: [
 export const metadata: Metadata = {
   title: "Show Dance Hub",
   description: "Horarios de clases y matrícula en línea de la academia Show Dance.",
+  applicationName: "Show Dance Hub",
+  appleWebApp: { capable: true, title: "Show Dance", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
+  other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 export const viewport: Viewport = {
   themeColor: "#0e0f1a",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

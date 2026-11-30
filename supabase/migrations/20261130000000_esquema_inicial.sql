@@ -1,5 +1,5 @@
 -- Show Dance Hub · esquema del MVP
--- Ejecútalo en Supabase: SQL Editor → New query → pegar → Run.
+-- Se aplica solo con `npm run db:start` / `npm run db:reset` (Supabase CLI).
 
 create table if not exists sedes (
   id text primary key,
